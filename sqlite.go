@@ -6,14 +6,14 @@ import (
 	"strconv"
 	"strings"
 
-	"gorm.io/gorm/callbacks"
+	"github.com/ormy-go/ormy/callbacks"
 
 	_ "github.com/mattn/go-sqlite3"
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
-	"gorm.io/gorm/logger"
-	"gorm.io/gorm/migrator"
-	"gorm.io/gorm/schema"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/clause"
+	"github.com/ormy-go/ormy/logger"
+	"github.com/ormy-go/ormy/migrator"
+	"github.com/ormy-go/ormy/schema"
 )
 
 // DriverName is the default driver name for SQLite.
@@ -22,20 +22,20 @@ const DriverName = "sqlite3"
 type Dialector struct {
 	DriverName string
 	DSN        string
-	Conn       gorm.ConnPool
+	Conn       ormy.ConnPool
 }
 
 type Config struct {
 	DriverName string
 	DSN        string
-	Conn       gorm.ConnPool
+	Conn       ormy.ConnPool
 }
 
-func Open(dsn string) gorm.Dialector {
+func Open(dsn string) ormy.Dialector {
 	return &Dialector{DSN: dsn}
 }
 
-func New(config Config) gorm.Dialector {
+func New(config Config) ormy.Dialector {
 	return &Dialector{DSN: config.DSN, DriverName: config.DriverName, Conn: config.Conn}
 }
 
@@ -43,7 +43,7 @@ func (dialector Dialector) Name() string {
 	return "sqlite"
 }
 
-func (dialector Dialector) Initialize(db *gorm.DB) (err error) {
+func (dialector Dialector) Initialize(db *ormy.DB) (err error) {
 	if dialector.DriverName == "" {
 		dialector.DriverName = DriverName
 	}
@@ -88,7 +88,7 @@ func (dialector Dialector) ClauseBuilders() map[string]clause.ClauseBuilder {
 	return map[string]clause.ClauseBuilder{
 		"INSERT": func(c clause.Clause, builder clause.Builder) {
 			if insert, ok := c.Expression.(clause.Insert); ok {
-				if stmt, ok := builder.(*gorm.Statement); ok {
+				if stmt, ok := builder.(*ormy.Statement); ok {
 					stmt.WriteString("INSERT ")
 					if insert.Modifier != "" {
 						stmt.WriteString(insert.Modifier)
@@ -142,7 +142,7 @@ func (dialector Dialector) DefaultValueOf(field *schema.Field) clause.Expression
 	return clause.Expr{SQL: "DEFAULT"}
 }
 
-func (dialector Dialector) Migrator(db *gorm.DB) gorm.Migrator {
+func (dialector Dialector) Migrator(db *ormy.DB) ormy.Migrator {
 	return Migrator{migrator.Migrator{Config: migrator.Config{
 		DB:                          db,
 		Dialector:                   dialector,
@@ -150,7 +150,7 @@ func (dialector Dialector) Migrator(db *gorm.DB) gorm.Migrator {
 	}}}
 }
 
-func (dialector Dialector) BindVarTo(writer clause.Writer, stmt *gorm.Statement, v interface{}) {
+func (dialector Dialector) BindVarTo(writer clause.Writer, stmt *ormy.Statement, v interface{}) {
 	writer.WriteByte('?')
 }
 
@@ -248,12 +248,12 @@ func (dialector Dialector) dataTypeOf(field *schema.Field) string {
 	return string(field.DataType)
 }
 
-func (dialectopr Dialector) SavePoint(tx *gorm.DB, name string) error {
+func (dialectopr Dialector) SavePoint(tx *ormy.DB, name string) error {
 	tx.Exec("SAVEPOINT " + name)
 	return nil
 }
 
-func (dialectopr Dialector) RollbackTo(tx *gorm.DB, name string) error {
+func (dialectopr Dialector) RollbackTo(tx *ormy.DB, name string) error {
 	tx.Exec("ROLLBACK TO SAVEPOINT " + name)
 	return nil
 }

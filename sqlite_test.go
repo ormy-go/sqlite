@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/mattn/go-sqlite3"
-	"gorm.io/gorm"
+	"github.com/ormy-go/ormy"
 )
 
 func TestDialector(t *testing.T) {
@@ -101,7 +101,7 @@ func TestDialector(t *testing.T) {
 	}
 	for rowIndex, row := range rows {
 		t.Run(fmt.Sprintf("%d/%s", rowIndex, row.description), func(t *testing.T) {
-			db, err := gorm.Open(row.dialector, &gorm.Config{})
+			db, err := ormy.Open(row.dialector, &ormy.Config{})
 			if !row.openSuccess {
 				if err == nil {
 					t.Errorf("Expected Open to fail.")
@@ -150,9 +150,9 @@ func (explainDefaultModel) TableName() string { return "explain_defaults" }
 // parseDDL must strip the single quotes (and double quotes from tables
 // created by older versions) so migrations stay idempotent.
 func TestDefaultValueRoundTrip(t *testing.T) {
-	db, err := gorm.Open(Open("file:explain_defaults?mode=memory&cache=shared"), &gorm.Config{})
+	db, err := ormy.Open(Open("file:explain_defaults?mode=memory&cache=shared"), &ormy.Config{})
 	if err != nil {
-		t.Fatalf("gorm.Open: %v", err)
+		t.Fatalf("ormy.Open: %v", err)
 	}
 	t.Cleanup(func() {
 		if sqlDB, err := db.DB(); err == nil {
