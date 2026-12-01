@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Test
+    strategy:
+      matrix:
+        go: ['1.26', '1.25', '1.24']
+        platform: [ubuntu-latest] # can not run in windows OS
+    runs-on: ubuntu-latest
+    steps:
+    - name: Set up Go
+      uses: actions/setup-go@v7
+      with:
+        go-version: ${{ matrix.go }}
+    - uses: actions/checkout@v7
+    - name: Test
+      run: go test -v -cover .
