@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"gorm.io/gorm/migrator"
-	"gorm.io/gorm/utils/tests"
+	"github.com/ormy-go/ormy/migrator"
+	"github.com/ormy-go/ormy/utils/tests"
 )
 
 func TestParseDDL(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorm.io/gorm"
+	"github.com/ormy-go/ormy"
 )
 
 // HasColumn used to match the column name as a LIKE substring against the
@@ -12,9 +12,9 @@ import (
 // inside another column name or a string default value. AutoMigrate then
 // skipped AddColumn and later queries failed with "no such column".
 func TestHasColumnNoFalsePositive(t *testing.T) {
-	db, err := gorm.Open(Open("file:hascolumn_exact?mode=memory&cache=shared"), &gorm.Config{})
+	db, err := ormy.Open(Open("file:hascolumn_exact?mode=memory&cache=shared"), &ormy.Config{})
 	if err != nil {
-		t.Fatalf("gorm.Open: %v", err)
+		t.Fatalf("ormy.Open: %v", err)
 	}
 	// close the pool so the shared in-memory database is torn down and
 	// repeated runs (go test -count=N) start from a clean state
@@ -167,9 +167,9 @@ func TestRecreateTableWithView(t *testing.T) {
 // GORM migrator and the other dialects do; stmt.Schema is nil in that case
 // and used to cause a nil pointer dereference.
 func TestMigratorStringTableName(t *testing.T) {
-	db, err := gorm.Open(Open("file:migrator_string_value?mode=memory&cache=shared"), &gorm.Config{})
+	db, err := ormy.Open(Open("file:migrator_string_value?mode=memory&cache=shared"), &ormy.Config{})
 	if err != nil {
-		t.Fatalf("gorm.Open: %v", err)
+		t.Fatalf("ormy.Open: %v", err)
 	}
 	// close the pool so the shared in-memory database is torn down and
 	// repeated runs (go test -count=N) start from a clean state
@@ -196,11 +196,11 @@ func TestMigratorStringTableName(t *testing.T) {
 	}
 }
 
-func openRecreateTestDB(t *testing.T, name string) *gorm.DB {
+func openRecreateTestDB(t *testing.T, name string) *ormy.DB {
 	t.Helper()
-	db, err := gorm.Open(Open("file:"+name+"?mode=memory&cache=shared"), &gorm.Config{})
+	db, err := ormy.Open(Open("file:"+name+"?mode=memory&cache=shared"), &ormy.Config{})
 	if err != nil {
-		t.Fatalf("gorm.Open: %v", err)
+		t.Fatalf("ormy.Open: %v", err)
 	}
 	// close the pool so the shared in-memory database is torn down and
 	// repeated runs (go test -count=N) start from a clean state
@@ -230,9 +230,9 @@ func (ConstraintChild) TableName() string { return "constraint_children" }
 // FOREIGN KEY ...` placeholder clause; getColumns must not mistake it for a
 // column, or the data copy fails with "no column named CONSTRAINT".
 func TestCreateConstraintPlaceholder(t *testing.T) {
-	db, err := gorm.Open(Open("file:constraint_placeholder?mode=memory&cache=shared"), &gorm.Config{})
+	db, err := ormy.Open(Open("file:constraint_placeholder?mode=memory&cache=shared"), &ormy.Config{})
 	if err != nil {
-		t.Fatalf("gorm.Open: %v", err)
+		t.Fatalf("ormy.Open: %v", err)
 	}
 	t.Cleanup(func() {
 		if sqlDB, err := db.DB(); err == nil {
@@ -279,9 +279,9 @@ func (compositeKeyModel) TableName() string { return "composite_key_models" }
 // KEY, and emitting it made GORM skip the table-level PRIMARY KEY clause,
 // silently reducing the key to one column.
 func TestCompositePrimaryKeyAutoIncrement(t *testing.T) {
-	db, err := gorm.Open(Open("file:composite_pk?mode=memory&cache=shared"), &gorm.Config{})
+	db, err := ormy.Open(Open("file:composite_pk?mode=memory&cache=shared"), &ormy.Config{})
 	if err != nil {
-		t.Fatalf("gorm.Open: %v", err)
+		t.Fatalf("ormy.Open: %v", err)
 	}
 	t.Cleanup(func() {
 		if sqlDB, err := db.DB(); err == nil {
@@ -306,9 +306,9 @@ func TestCompositePrimaryKeyAutoIncrement(t *testing.T) {
 // GetTables must not report SQLite internal tables such as sqlite_sequence,
 // which appears as soon as any table uses AUTOINCREMENT.
 func TestGetTablesExcludesInternal(t *testing.T) {
-	db, err := gorm.Open(Open("file:internal_tables?mode=memory&cache=shared"), &gorm.Config{})
+	db, err := ormy.Open(Open("file:internal_tables?mode=memory&cache=shared"), &ormy.Config{})
 	if err != nil {
-		t.Fatalf("gorm.Open: %v", err)
+		t.Fatalf("ormy.Open: %v", err)
 	}
 	t.Cleanup(func() {
 		if sqlDB, err := db.DB(); err == nil {
@@ -348,9 +348,9 @@ func (checkedModel) TableName() string { return "checked_models" }
 // substring, and DropColumn must fail for a column that is not in the DDL
 // instead of silently rebuilding an identical table.
 func TestConstraintAndColumnMatching(t *testing.T) {
-	db, err := gorm.Open(Open("file:constraint_matching?mode=memory&cache=shared"), &gorm.Config{})
+	db, err := ormy.Open(Open("file:constraint_matching?mode=memory&cache=shared"), &ormy.Config{})
 	if err != nil {
-		t.Fatalf("gorm.Open: %v", err)
+		t.Fatalf("ormy.Open: %v", err)
 	}
 	t.Cleanup(func() {
 		if sqlDB, err := db.DB(); err == nil {
@@ -404,9 +404,9 @@ func (noSuchTableModel) TableName() string { return "no_such_table" }
 // HasConstraint reports a plain bool, so looking it up on a table that does not
 // exist must simply answer false and leave the caller's session usable.
 func TestHasConstraintMissingTable(t *testing.T) {
-	db, err := gorm.Open(Open("file:hasconstraint_missing?mode=memory&cache=shared"), &gorm.Config{})
+	db, err := ormy.Open(Open("file:hasconstraint_missing?mode=memory&cache=shared"), &ormy.Config{})
 	if err != nil {
-		t.Fatalf("gorm.Open: %v", err)
+		t.Fatalf("ormy.Open: %v", err)
 	}
 	t.Cleanup(func() {
 		if sqlDB, err := db.DB(); err == nil {

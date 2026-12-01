@@ -8,14 +8,14 @@ import (
 	"testing"
 
 	sqlite3 "github.com/mattn/go-sqlite3"
-	"gorm.io/gorm"
-	"gorm.io/gorm/logger"
+	"github.com/ormy-go/ormy"
+	"github.com/ormy-go/ormy/logger"
 )
 
-func openTranslating(t *testing.T, dsn string) *gorm.DB {
+func openTranslating(t *testing.T, dsn string) *ormy.DB {
 	t.Helper()
 
-	db, err := gorm.Open(Open(dsn), &gorm.Config{
+	db, err := ormy.Open(Open(dsn), &ormy.Config{
 		Logger:         logger.Default.LogMode(logger.Silent),
 		TranslateError: true,
 	})
@@ -40,8 +40,8 @@ func TestTranslateDuplicatedKeyOnUniqueColumn(t *testing.T) {
 	}
 
 	err := db.Create(&Article{ArticleNumber: "A00000XX"}).Error
-	if !errors.Is(err, gorm.ErrDuplicatedKey) {
-		t.Errorf("expected gorm.ErrDuplicatedKey, got: %v", err)
+	if !errors.Is(err, ormy.ErrDuplicatedKey) {
+		t.Errorf("expected ormy.ErrDuplicatedKey, got: %v", err)
 	}
 }
 
@@ -60,8 +60,8 @@ func TestTranslateDuplicatedKeyOnPrimaryKey(t *testing.T) {
 	}
 
 	err := db.Create(&Product{Code: "P1"}).Error
-	if !errors.Is(err, gorm.ErrDuplicatedKey) {
-		t.Errorf("expected gorm.ErrDuplicatedKey, got: %v", err)
+	if !errors.Is(err, ormy.ErrDuplicatedKey) {
+		t.Errorf("expected ormy.ErrDuplicatedKey, got: %v", err)
 	}
 }
 
@@ -76,8 +76,8 @@ func TestTranslateForeignKeyViolated(t *testing.T) {
 	}
 
 	err := db.Exec("INSERT INTO books (author_id) VALUES (404)").Error
-	if !errors.Is(err, gorm.ErrForeignKeyViolated) {
-		t.Errorf("expected gorm.ErrForeignKeyViolated, got: %v", err)
+	if !errors.Is(err, ormy.ErrForeignKeyViolated) {
+		t.Errorf("expected ormy.ErrForeignKeyViolated, got: %v", err)
 	}
 }
 
@@ -88,17 +88,17 @@ func TestTranslateWrappedError(t *testing.T) {
 		ExtendedCode: sqlite3.ErrConstraintUnique,
 	}
 
-	if err := dialector.Translate(sqliteErr); !errors.Is(err, gorm.ErrDuplicatedKey) {
-		t.Errorf("expected gorm.ErrDuplicatedKey, got: %v", err)
+	if err := dialector.Translate(sqliteErr); !errors.Is(err, ormy.ErrDuplicatedKey) {
+		t.Errorf("expected ormy.ErrDuplicatedKey, got: %v", err)
 	}
 
 	wrapped := fmt.Errorf("inserting article: %w", sqliteErr)
-	if err := dialector.Translate(wrapped); !errors.Is(err, gorm.ErrDuplicatedKey) {
-		t.Errorf("expected a wrapped error to be translated to gorm.ErrDuplicatedKey, got: %v", err)
+	if err := dialector.Translate(wrapped); !errors.Is(err, ormy.ErrDuplicatedKey) {
+		t.Errorf("expected a wrapped error to be translated to ormy.ErrDuplicatedKey, got: %v", err)
 	}
 
-	if err := dialector.Translate(&sqliteErr); !errors.Is(err, gorm.ErrDuplicatedKey) {
-		t.Errorf("expected a pointer error to be translated to gorm.ErrDuplicatedKey, got: %v", err)
+	if err := dialector.Translate(&sqliteErr); !errors.Is(err, ormy.ErrDuplicatedKey) {
+		t.Errorf("expected a pointer error to be translated to ormy.ErrDuplicatedKey, got: %v", err)
 	}
 }
 
@@ -116,7 +116,7 @@ func TestTranslateLeavesForeignErrorTypesAlone(t *testing.T) {
 	dialector := Dialector{}
 
 	err := dialector.Translate(errWithResultCodeFields{Code: 19, ExtendedCode: 2067})
-	if errors.Is(err, gorm.ErrDuplicatedKey) {
+	if errors.Is(err, ormy.ErrDuplicatedKey) {
 		t.Error("expected an error from another package to be returned untouched")
 	}
 }

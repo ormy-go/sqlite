@@ -1,10 +1,10 @@
-module gorm.io/driver/sqlite
+module github.com/ormy-go/sqlite
 
 go 1.21
 
 require (
 	github.com/mattn/go-sqlite3 v1.14.49
-	gorm.io/gorm v1.31.2
+	github.com/ormy-go/ormy v0.0.0-00010101000000-000000000000
 )
 
 require (
@@ -12,3 +12,7 @@ require (
 	github.com/jinzhu/now v1.1.5 // indirect
 	golang.org/x/text v0.20.0 // indirect
 )
+
+// shortcut: ormy has no tagged release yet, so this zero pseudo-version only resolves through the
+// replace below (local sibling checkout, also used by CI). Pin the first ormy tag before releasing this driver.
+replace github.com/ormy-go/ormy => ../ormy
