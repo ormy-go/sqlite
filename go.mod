@@ -3,7 +3,7 @@ module github.com/ormy-go/sqlite
 go 1.21
 
 require (
-	github.com/mattn/go-sqlite3 v1.14.49
+	github.com/mattn/go-sqlite3 v1.14.53
 	github.com/ormy-go/ormy v0.0.0-00010101000000-000000000000
 )
 
